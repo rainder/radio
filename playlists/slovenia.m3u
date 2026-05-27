@@ -1,0 +1,17 @@
+#EXTM3U
+#EXTINF:-1,RTV SLO - Prvi
+https://mp3.rtvslo.si/prvi
+#EXTINF:-1,RTV SLO - Val 202
+https://mp3.rtvslo.si/val202
+#EXTINF:-1,RTV SLO - Ars
+https://mp3.rtvslo.si/ars
+#EXTINF:-1,RTV SLO - Radio Si
+https://mp3.rtvslo.si/radiosi
+#EXTINF:-1,RTV SLO - Radio Slovenia International
+https://mp3.rtvslo.si/rsi
+#EXTINF:-1,RTV SLO - MM1
+https://mp3.rtvslo.si/mm1
+#EXTINF:-1,Radio 1
+https://stream1.radio1.si/Radio1
+#EXTINF:-1,Radio City
+https://stream.radiocity.si:8443/rcity128

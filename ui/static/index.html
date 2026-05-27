@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- maximum-scale=1 prevents accidental pinch-zoom that breaks iOS's
+       viewport size reporting; viewport-fit=cover is required for
+       env(safe-area-inset-*) to return non-zero on iPhones with a notch. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>Radio</title>
+
+  <!-- PWA / iOS Add to Home Screen.
+       The web app manifest covers Android/Chrome; the apple-* meta tags and
+       the apple-touch-icon link cover iOS Safari, which doesn't yet honour
+       all manifest fields. status-bar-style "black-translucent" lets our
+       dark header sit under the iOS status bar without a white band. -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#15181d">
+  <meta name="application-name" content="Radio">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">
+  <link rel="apple-touch-icon" sizes="167x167" href="/icon-167.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="/icon-152.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Radio">
+  <meta name="mobile-web-app-capable" content="yes">
+
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <div class="header-row">
+      <nav role="tablist">
+        <button class="tab active" data-tab="favorites" role="tab" title="Favorites">
+          <span class="icon-slot star" data-icon="starFilled"></span>
+          <span class="tab-label">Favorites</span>
+          <span id="fav-count" class="count"></span>
+        </button>
+        <button class="tab" data-tab="search" role="tab" title="Search">
+          <span class="icon-slot search-icon" data-icon="search"></span>
+          <span class="tab-label">Search</span>
+        </button>
+      </nav>
+      <div id="dest-menu-wrap">
+        <button id="dest-btn" class="dest-toggle" title="Switch destination (D)" aria-haspopup="listbox" aria-expanded="false">
+          <span class="dest-btn-icon icon-slot"></span>
+          <span class="dest-btn-name">Loading…</span>
+          <span class="dest-btn-chevron icon-slot" data-icon="chevron"></span>
+        </button>
+        <div id="dest-menu" class="dest-menu" role="listbox"></div>
+        <button id="rename-btn" class="rename-btn" title="Rename this device" aria-label="Rename this device">
+          <span class="icon-slot" data-icon="pencil"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hidden audio element used when output mode is "phone". MPD streams MP3
+       over HTTP from port 8502; this <audio> connects to that stream. The
+       playsinline attr keeps iOS Safari from going fullscreen. -->
+  <audio id="phone-audio" preload="none" playsinline></audio>
+
+  <main>
+    <section id="favorites" class="tab-panel active" role="tabpanel">
+      <div id="favorites-list" class="station-list">
+        <div class="empty">No favorites yet. Star a station from search to add it here.</div>
+      </div>
+    </section>
+
+    <section id="search" class="tab-panel" role="tabpanel">
+      <input type="search" id="search-input" placeholder="Search station name, country, genre..." autocomplete="off">
+      <div id="search-results" class="station-list">
+        <div class="empty">Start typing to search Radio Browser (~50k stations).</div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="player">
+    <div id="now-playing">
+      <div id="now-icon">
+        <img id="now-icon-img" alt="" hidden>
+        <span id="now-icon-fallback" class="icon-slot" data-icon="radio"></span>
+      </div>
+      <div id="now-text">
+        <div id="now-title">Stopped</div>
+        <div id="now-meta"></div>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="discover-btn" class="magic" title="Surprise me — random station (M)" aria-label="Random station">
+        <span class="icon-slot" data-icon="sparkles"></span>
+      </button>
+      <button id="prev-btn" title="Previous favorite (←)" aria-label="Previous favorite">
+        <span class="icon-slot" data-icon="prev"></span>
+      </button>
+      <button id="play-btn" title="Play / Pause (Space)" aria-label="Play or pause">
+        <span class="icon-slot" data-icon="play"></span>
+      </button>
+      <button id="next-btn" title="Next favorite (→)" aria-label="Next favorite">
+        <span class="icon-slot" data-icon="next"></span>
+      </button>
+      <button id="shuffle-btn" title="Shuffle favorites (X)" aria-label="Shuffle favorites" aria-pressed="false">
+        <span class="icon-slot" data-icon="shuffle"></span>
+      </button>
+    </div>
+    <div class="volume">
+      <button id="vol-icon" title="Mute toggle" aria-label="Mute toggle">
+        <span class="icon-slot" data-icon="volHigh"></span>
+      </button>
+      <input type="range" id="vol-slider" min="0" max="100" value="50" aria-label="Volume">
+      <span id="vol-val">50</span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

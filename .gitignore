@@ -1,0 +1,13 @@
+state/
+.env
+.env.local
+
+# Local Claude Code workspace state
+.claude/settings.local.json
+
+# AI-assisted design + plan trail (kept locally, not published)
+docs/superpowers/
+
+# Python caches
+__pycache__/
+.pytest_cache/

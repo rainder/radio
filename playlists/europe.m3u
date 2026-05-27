@@ -1,0 +1,25 @@
+#EXTM3U
+#EXTINF:-1,Radio Paradise - Main Mix
+https://stream.radioparadise.com/aac-320
+#EXTINF:-1,Radio Paradise - Mellow Mix
+https://stream.radioparadise.com/mellow-320
+#EXTINF:-1,Radio Paradise - Rock Mix
+https://stream.radioparadise.com/rock-320
+#EXTINF:-1,Radio Paradise - Global Mix
+https://stream.radioparadise.com/global-320
+#EXTINF:-1,Deutschlandfunk
+https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3
+#EXTINF:-1,Deutschlandfunk Kultur
+https://st02.sslstream.dlf.de/dlf/02/128/mp3/stream.mp3
+#EXTINF:-1,France Inter
+https://icecast.radiofrance.fr/franceinter-midfi.mp3
+#EXTINF:-1,France Info
+https://icecast.radiofrance.fr/franceinfo-midfi.mp3
+#EXTINF:-1,FIP
+https://icecast.radiofrance.fr/fip-midfi.mp3
+#EXTINF:-1,NPO Radio 1 (NL)
+https://icecast.omroep.nl/radio1-bb-mp3
+#EXTINF:-1,NPO Radio 2 (NL)
+https://icecast.omroep.nl/radio2-bb-mp3
+#EXTINF:-1,KEXP Seattle
+https://kexp.streamguys1.com/kexp160.aac

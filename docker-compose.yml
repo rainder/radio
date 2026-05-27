@@ -1,0 +1,93 @@
+services:
+  # Music Player Daemon. The actual radio engine: pulls HTTP/HTTPS streams,
+  # buffers them, decodes them, and pushes the result at the host's PipeWire-
+  # Pulse compatibility socket. The container shares the calling user's UID
+  # plus the host audio group so the bind-mounted socket and cookie are
+  # readable. See ./Dockerfile and ./config/mpd.conf for details.
+  mpd:
+    build:
+      context: .
+    image: radio-mpd:local
+    container_name: radio-mpd
+    user: "${PUID:-1000}:${PGID:-1000}"
+    group_add:
+      - "${AUDIO_GID:-29}"
+    volumes:
+      - ./config/mpd.conf:/etc/mpd.conf:ro
+      - ./state/mpd:/var/lib/mpd:rw
+      - ./playlists:/var/lib/mpd/playlists:rw
+      - /run/user/${PUID:-1000}/pulse:/run/pulse:rw
+    environment:
+      - PULSE_SERVER=unix:/run/pulse/native
+      - PULSE_COOKIE=/run/pulse/cookie
+      - HOME=/tmp
+    # Bind only to localhost on the host. The docker bridge network exposes
+    # the same port to sibling containers (myMPD) by service name.
+    ports:
+      - "127.0.0.1:${MPD_PORT:-6600}:6600"
+      - "${MPD_STREAM_PORT:-8000}:8000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "mpc status >/dev/null 2>&1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # Web UI for controlling MPD: station list, queue, volume, search. Talks to
+  # the mpd service over the docker network on TCP 6600. State (UI prefs,
+  # smart playlists, cover-art cache) lives in ./state/mympd so it survives
+  # rebuilds.
+  mympd:
+    build:
+      context: ./mympd
+    image: radio-mympd:local
+    container_name: radio-mympd
+    user: "${PUID:-1000}:${PGID:-1000}"
+    depends_on:
+      mpd:
+        condition: service_started
+    volumes:
+      - ./state/mympd:/var/lib/mympd:rw
+    environment:
+      # myMPD's autoconfiguration reads MPD_* env vars on first boot to write
+      # /var/lib/mympd/state/default/mpd_{host,port}. Subsequent boots use
+      # the saved files (which we also seed below).
+      - MPD_HOST=mpd
+      - MPD_PORT=6600
+      - MPD_TIMEOUT=10000
+      - MYMPD_HTTP_HOST=0.0.0.0
+      - MYMPD_HTTP_PORT=8080
+      # SSL off: self-signed cert is bad UX and the service is only reachable
+      # from the LAN. Plain HTTP into a local container is fine here.
+      - MYMPD_SSL=false
+      - MYMPD_LOGLEVEL=5
+    ports:
+      - "${MYMPD_PORT:-8500}:8080"
+    restart: unless-stopped
+
+  # Focused web UI: search Radio Browser, manage favorites, transport
+  # controls. Talks to MPD over the docker network; queries Radio Browser
+  # directly over the internet. Favorites persist in ./state/ui/favorites.json.
+  ui:
+    build:
+      context: ./ui
+    image: radio-ui:local
+    container_name: radio-ui
+    user: "${PUID:-1000}:${PGID:-1000}"
+    depends_on:
+      mpd:
+        condition: service_started
+    volumes:
+      - ./state/ui:/data:rw
+    environment:
+      - MPD_HOST=mpd
+      - MPD_PORT=6600
+      - FAVORITES_PATH=/data/favorites.json
+    ports:
+      - "${UI_PORT:-8501}:8080"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/api/health >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
